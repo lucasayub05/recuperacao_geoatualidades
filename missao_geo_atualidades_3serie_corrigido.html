@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Missão GEO — 3ª Série EM</title>
+<style>
+:root{--bg:#091321;--panel:#152840;--line:#45617f;--txt:#f3f7ff;--muted:#b8c9dd;--cyan:#61d9e8;--green:#9be28b;--gold:#ffd166}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#283d5c,transparent 38%),var(--bg);color:var(--txt);font:16px/1.5 system-ui,Arial}
+header{text-align:center;padding:25px 14px 8px}.eyebrow{color:var(--cyan);font-size:.8rem;font-weight:900;letter-spacing:.15em}h1{font-size:clamp(2rem,6vw,3rem);margin:4px}
+.muted{color:var(--muted)}main{max-width:1000px;margin:auto;padding:12px 16px 40px}.panel{background:linear-gradient(145deg,#1b304b,#111e31);border:1px solid var(--line);border-radius:18px;padding:clamp(15px,3vw,23px);margin:12px 0}
+.hidden{display:none!important}.top{display:flex;gap:9px;align-items:center;justify-content:space-between;flex-wrap:wrap}.pill{background:#263e5b;border:1px solid var(--line);padding:6px 11px;border-radius:99px;font-size:.9rem}
+.bar{height:8px;background:#293d58;border-radius:10px;flex:1;min-width:90px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));width:0}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}button{font:inherit;font-weight:800;cursor:pointer;border:1px solid var(--line);border-radius:11px;padding:11px 14px;background:var(--cyan);color:#071522}
+.tab{background:#172a42;color:var(--muted)}.tab.active{background:#15536a;color:white;border-color:var(--cyan)}button:disabled{opacity:.48;cursor:not-allowed}
+.secondary{background:#2b405d;color:white}.gold{background:var(--gold);color:#241900}.field{display:grid;gap:5px;margin:12px 0}.field input,.answer{padding:12px;border-radius:9px;background:#0b1728;border:1px solid var(--line);color:white;max-width:460px;font:inherit}
+.teacher,.room,.history{background:#0e1a2c;border:1px dashed #607b9b;border-radius:14px;padding:14px;margin:14px 0}.drawn{color:var(--gold);font-size:1.05rem;font-weight:850;min-height:55px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:650px;margin:18px auto}.cell{min-height:92px;background:#263d5b;color:white;border-color:#536b8b}.cell.marked{background:#24513f;border:2px solid var(--green)}
+.memory{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}.mem{min-height:105px;background:#263d5b;color:white;font-size:.92rem}.mem.open{background:#15536a}.mem.done{background:#28513f}
+.choice{display:block;width:100%;text-align:left;background:#263d5b;color:white;margin:8px 0}.question{font-size:1.12rem;font-weight:800;margin:14px 0}.feedback{padding:12px;border-radius:10px;background:#10323a;margin-top:12px}.bad{background:#422733;color:#ffe0e7}.good{background:#153d32;color:#e1ffed}
+.codebox{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;align-items:center}summary{cursor:pointer;font-weight:800;color:var(--gold)}details{background:#0e1a2c;border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+.history ul{padding-left:20px}.history li{color:#ffd9e1;margin:4px 0}@media(max-width:600px){.memory{grid-template-columns:repeat(3,1fr)}.cell{min-height:80px;font-size:.85rem}}
+@media print{body{background:white;color:#111}.panel,.history{background:white;color:#111}button,nav,.bar,details{display:none!important}}
+</style></head><body>
+<header><div class="eyebrow">GEOGRAFIA E ATUALIDADES • 3ª SÉRIE DO ENSINO MÉDIO</div><h1>MISSÃO GEO</h1><p class="muted">Conecte energia, geopolítica, cidades, migrações e cultura digital.</p></header>
+<main>
+<div class="top"><span class="pill" id="who">Participante: não identificado</span><div class="bar"><i id="progress"></i></div><span class="pill">Pontos: <b id="score">0</b></span><span class="pill">Erros: <b id="errors">0</b></span></div>
+<section class="panel" id="start"><h2>Antes de começar</h2><p class="muted">Digite seu nome. Se estiver em dupla, escrevam os dois nomes.</p><div class="field"><label>Nome do participante / dupla</label><input id="name" placeholder="Ex.: Ana e Pedro"></div><button onclick="begin()">Iniciar missão</button></section>
+<div id="game" class="hidden">
+<nav><button class="tab active" id="t0">1. Bingo</button><button class="tab" id="t1" disabled>2. Memória 🔒</button><button class="tab" id="t2" disabled>3. Escape Room 🔒</button></nav>
+<section class="panel" id="s0"><h2>01 — Bingo de conceitos</h2><p class="muted">O professor sorteia uma definição e lê em voz alta. Encontre o conceito correspondente na cartela. Complete uma linha, coluna ou diagonal para avançar.</p>
+<button onclick="newCard()">Gerar minha cartela</button><div class="teacher"><b>Painel de sorteio do professor</b><p class="muted">Sorteie uma definição e leia em voz alta.</p><div class="drawn" id="drawn">Aguardando o primeiro sorteio.</div><button class="gold" onclick="draw()">Sortear definição</button> <span class="muted" id="drawCount">0 definições sorteadas</span></div>
+<div class="grid" id="card"></div><p class="muted" id="bmsg">Gere sua cartela para começar.</p><button id="bnext" disabled onclick="finishBingo()">Concluir Bingo e avançar</button></section>
+<section class="panel hidden" id="s1"><h2>02 — Jogo da memória</h2><p class="muted">Encontre os oito pares entre conceito e explicação. Cada tentativa incorreta desconta 2 pontos.</p><div class="top"><span class="pill">Pares: <b id="pairs">0/8</b></span><span class="pill">Tentativas: <b id="moves">0</b></span></div><div class="memory" id="memory"></div><p class="muted" id="mmsg">Selecione duas cartas por vez.</p><button id="mnext" disabled onclick="finishMemory()">Concluir memória e avançar</button></section>
+<section class="panel hidden" id="s2"><h2>03 — Escape Room: conexões do mundo</h2><p class="muted">Cinco desafios bloqueiam o acesso ao arquivo final. Resolva cada sala para avançar.</p><div class="room" id="room"><h3 id="rtitle"></h3><span class="pill" id="rprogress"></span><div class="question" id="rq"></div><div id="puzzle"></div><div id="rfeedback"></div></div><button id="rnext" class="gold hidden" onclick="nextRoom()">Abrir próxima sala</button><div id="final" class="hidden"></div></section>
+<div class="history"><b>Registro de erros</b><p class="muted">Cada erro desconta 2 pontos.</p><ul id="errorList"><li>Nenhum erro registrado.</li></ul></div>
+
+</div></main>
+<script>
+const concepts=[
+["Matriz energética","Conjunto de fontes de energia utilizadas por um país ou região."],
+["Matriz elétrica","Parte da matriz energética formada pelas fontes usadas para gerar eletricidade."],
+["Combustíveis fósseis","Petróleo, carvão mineral e gás natural, fontes não renováveis."],
+["Geopolítica da energia","Disputas e relações de poder ligadas à produção, circulação e controle de recursos energéticos."],
+["Globalização","Ampliação das conexões econômicas, culturais, tecnológicas e sociais entre diferentes lugares."],
+["Consumo globalizado","Circulação mundial de marcas e produtos que amplia desejos, mas não elimina desigualdades de renda."],
+["Soft power","Influência internacional conquistada por atração cultural, valores, tecnologia e diplomacia."],
+["Sportwashing","Uso de eventos esportivos para melhorar a imagem de governos ou instituições e desviar atenção de problemas."],
+["Gentrificação","Valorização de uma área urbana que pode elevar custos e deslocar moradores antigos."],
+["Cidade inteligente","Gestão urbana que utiliza dados e tecnologias para melhorar serviços e infraestrutura."],
+["Segregação socioespacial","Separação desigual dos grupos sociais no espaço e no acesso a serviços e oportunidades."],
+["Nova Guerra Fria","Rivalidade estratégica entre potências, com disputas comerciais, tecnológicas e geopolíticas."],
+["Deepfake","Conteúdo de áudio, imagem ou vídeo manipulado com recursos digitais para parecer verdadeiro."],
+["Algoritmo","Conjunto de instruções que organiza e recomenda conteúdos a partir de dados e interações."],
+["Refugiado","Pessoa que deixa seu país por guerra, perseguição ou grave ameaça e busca proteção em outro território."],
+["Xenofobia","Preconceito, hostilidade ou discriminação contra pessoas percebidas como estrangeiras."],
+["Aesthetic Ecosystems","Conjuntos de referências estéticas que articulam aparência, comportamentos, hábitos e consumo."],
+["Divulgação científica","Comunicação do conhecimento científico para diferentes públicos, com base em evidências."]
+];
+const memoryPairs=[
+["Matriz energética","Conjunto das fontes de energia utilizadas por uma sociedade."],
+["Sportwashing","Uso do esporte para melhorar a imagem de governos ou instituições."],
+["Gentrificação","Valorização urbana que pode afastar moradores antigos."],
+["Segregação socioespacial","Desigualdade na distribuição de grupos e serviços pela cidade."],
+["Deepfake","Manipulação digital que simula pessoas ou acontecimentos reais."],
+["ACNUR","Agência da ONU que protege e apoia refugiados."],
+["Xenofobia","Preconceito ou hostilidade contra estrangeiros."],
+["Soft power","Influência conquistada pela atração cultural e por valores."]
+];
+const rooms=[
+{title:"Sala 1 — Energia e poder",story:"O mercado mundial depende de petróleo, carvão e gás natural. Esses recursos estão distribuídos de forma desigual e a instabilidade em regiões produtoras pode alterar expectativas e preços.",q:"Qual conceito explica as disputas e relações de poder ligadas ao controle dos recursos energéticos?",opts:["Matriz elétrica","Geopolítica da energia","Gentrificação","Aesthetic Ecosystems"],a:1,why:"A geopolítica da energia envolve dependência, controle de recursos, rotas e influência entre países.",code:"ENERGIA"},
+{title:"Sala 2 — A cidade em transformação",story:"Em uma área valorizada, novos empreendimentos e moradores com maior renda chegam. Os preços aumentam e parte dos moradores antigos acaba se mudando para regiões mais distantes.",q:"Como se chama esse processo de valorização urbana que pode deslocar moradores?",opts:["Gentrificação","Soft power","Matriz energética","Xenofobia"],a:0,why:"A gentrificação transforma áreas urbanas e pode pressionar a permanência dos moradores de menor renda.",code:"CIDADE"},
+{title:"Sala 3 — Fronteiras e proteção",story:"Uma pessoa foge de seu país porque sua vida está ameaçada por uma guerra. Ao chegar a outro território, pode buscar proteção de organismos internacionais.",q:"Digite a sigla da agência da ONU responsável pela proteção e assistência a refugiados.",type:"input",a:"ACNUR",why:"O ACNUR é a agência das Nações Unidas dedicada à proteção de refugiados.",code:"ACNUR"},
+{title:"Sala 4 — Disputa entre potências",story:"Estados Unidos e China disputam mercados, tecnologias estratégicas e influência internacional. Taiwan também envolve interesses geopolíticos e militares.",q:"Qual tecnologia estratégica, citada no debate contemporâneo, é fundamental para a indústria eletrônica e a disputa tecnológica?",opts:["Semicondutores","Filtros estéticos","Semáforos inteligentes","Combustíveis fósseis"],a:0,why:"Semicondutores são componentes essenciais para equipamentos eletrônicos e tecnologias avançadas.",code:"TECNOLOGIA"},
+{title:"Sala 5 — A realidade filtrada",story:"Redes sociais recomendam conteúdos conforme as interações dos usuários. Filtros, padrões estéticos e tendências podem influenciar a aparência e os hábitos de consumo.",q:"Como são chamados os sistemas que organizam e recomendam conteúdos nas plataformas digitais?",type:"input",a:"ALGORITMOS",why:"Os algoritmos analisam sinais de interação e ajudam a definir quais conteúdos ganham visibilidade.",code:"ALGORITMO"}
+];
+const riddles=[
+{q:"Tenho países, fronteiras e recursos, mas não sou um território real. Posso representar o espaço. O que sou?",a:"MAPA",code:"1639"},
+{q:"Sou formado por petróleo, carvão e gás natural. Minha queima libera energia, mas também gases de efeito estufa. O que sou?",a:"COMBUSTIVEIS FOSSEIS",code:"4827"},
+{q:"Uso grandes eventos esportivos para tentar melhorar a imagem de um governo ou instituição. Que prática sou?",a:"SPORTWASHING",code:"7052"},
+{q:"Sou a agência da ONU que protege pessoas forçadas a fugir de seus países. Qual é minha sigla?",a:"ACNUR",code:"2914"},
+{q:"Sou um sistema que seleciona e recomenda publicações com base em dados e interações. O que sou?",a:"ALGORITMO",code:"8361"},
+{q:"Sou a rivalidade entre países que envolve comércio, tecnologia e influência geopolítica. Como posso ser chamada?",a:"NOVA GUERRA FRIA",code:"5148"},
+{q:"Sou o preconceito ou a hostilidade contra pessoas consideradas estrangeiras. O que sou?",a:"XENOFOBIA",code:"9273"},
+{q:"Comunico conhecimentos e evidências científicas para a sociedade. O que sou?",a:"DIVULGACAO CIENTIFICA",code:"6405"}
+];
+let score=0,errors=0,name="",card=[],marked=new Set(),drawPool=[],current=null,deck=[],first=null,locked=false,moves=0,matched=0,ri=0,roomSolved=false,gatePick=null;
+const $=id=>document.getElementById(id);
+function norm(s){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"")}
+function shuffle(a){let x=a.slice();for(let i=x.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function update(){$("score").textContent=score;$("errors").textContent=errors;$("progress").style.width=Math.min(100,score/2)+"%"}
+function begin(){name=$("name").value.trim()||"Participante";$("who").textContent="Participante: "+name;$("start").classList.add("hidden");$("game").classList.remove("hidden");newCard();resetMemory()}
+function mistake(msg){errors++;score=Math.max(0,score-2);let ul=$("errorList");if(ul.children.length===1&&ul.children[0].textContent==="Nenhum erro registrado.")ul.innerHTML="";let li=document.createElement("li");li.textContent=msg;ul.appendChild(li);update()}
+function newCard(){card=shuffle(concepts.map(x=>x[0])).slice(0,9);marked.clear();current=null;drawPool=shuffle(concepts.slice());$("drawn").textContent="Aguardando o primeiro sorteio.";$("drawCount").textContent="0 definições sorteadas";$("bnext").disabled=true;$("bmsg").textContent="Cartela pronta. O professor pode sortear.";renderCard()}
+function renderCard(){$("card").innerHTML=card.map((c,i)=>`<button class="cell ${marked.has(i)?"marked":""}" ${marked.has(i)?"disabled":""} onclick="choose(${i})">${esc(c)}</button>`).join("")}
+function draw(){if(!drawPool.length){$("drawn").textContent="Todas as definições foram sorteadas. Gere outra cartela para reiniciar.";return}current=drawPool.pop();$("drawn").textContent=current[1];$("drawCount").textContent=(concepts.length-drawPool.length)+" definições sorteadas"}
+function choose(i){if(!current){$("bmsg").textContent="Aguarde o sorteio de uma definição.";return}if(marked.has(i))return;if(card[i]===current[0]){marked.add(i);score++;$("bmsg").textContent="Correto! (+1 ponto)";renderCard();update();if(hasBingo()){$("bmsg").textContent="BINGO! Linha, coluna ou diagonal completa.";$("bnext").disabled=false}}else{$("bmsg").textContent="Esse conceito não corresponde à definição. (−2 pontos)";mistake("Bingo — conceito selecionado incorretamente: "+card[i])}}
+function hasBingo(){return [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(l=>l.every(i=>marked.has(i)))}
+function finishBingo(){score+=10;update();$("t1").disabled=false;$("t1").textContent="2. Memória";show(1)}
+function show(n){[0,1,2].forEach(i=>{$("s"+i).classList.toggle("hidden",i!==n);$("t"+i).classList.toggle("active",i===n)})}
+function resetMemory(){deck=shuffle(memoryPairs.flatMap((p,i)=>[{id:i,txt:p[0]},{id:i,txt:p[1]}]));first=null;locked=false;moves=matched=0;$("pairs").textContent="0/8";$("moves").textContent=0;$("mnext").disabled=true;renderMemory()}
+function renderMemory(){$("memory").innerHTML=deck.map((c,i)=>`<button class="mem ${c.done?"done":c.open?"open":""}" ${c.done?"disabled":""} onclick="flip(${i})">${c.done||c.open?esc(c.txt):"?"}</button>`).join("")}
+function flip(i){if(locked||deck[i].done||deck[i].open)return;deck[i].open=true;renderMemory();if(first===null){first=i;return}moves++;$("moves").textContent=moves;let a=deck[first],b=deck[i];if(a.id===b.id){a.done=b.done=true;matched++;score+=2;$("pairs").textContent=matched+"/8";$("mmsg").textContent="Par correto! (+2 pontos)";first=null;renderMemory();update();if(matched===8){$("mmsg").textContent="Todos os pares encontrados.";$("mnext").disabled=false}}else{mistake("Memória — tentativa "+moves+": cartas sem correspondência");$("mmsg").textContent="Não formam um par. (−2 pontos)";locked=true;let old=first;first=null;setTimeout(()=>{deck[old].open=false;deck[i].open=false;locked=false;renderMemory()},900)}}
+function finishMemory(){score+=10;update();$("t2").disabled=false;$("t2").textContent="3. Escape Room";show(2);renderRoom()}
+function renderRoom(){let p=rooms[ri];roomSolved=false;$("rtitle").textContent=p.title;$("rprogress").textContent="Sala "+(ri+1)+" de 5";$("rq").textContent=p.story+" "+p.q;$("puzzle").innerHTML=p.opts?p.opts.map((x,i)=>`<button class="choice" onclick="checkRoom(${i})">${x}</button>`).join(""):`<div class="codebox"><input class="answer" id="panswer" placeholder="Digite sua resposta"><button onclick="checkInput()">Desbloquear</button></div><p class="muted">Acentos e espaços não interferem.</p>`;$("rfeedback").innerHTML="";$("rnext").classList.add("hidden");$("room").classList.remove("hidden")}
+function checkRoom(i){let p=rooms[ri];document.querySelectorAll("#puzzle button").forEach(b=>b.disabled=true);if(i===p.a)solveRoom();else{$("rfeedback").innerHTML=`<div class="feedback bad">Resposta incorreta. (−2 pontos) ${p.why}<br><button class="secondary" onclick="renderRoom()">Tentar novamente</button></div>`;mistake(p.title+" — alternativa incorreta")}}
+function checkInput(){let p=rooms[ri];if(norm($("panswer").value)===norm(p.a))solveRoom();else{$("rfeedback").innerHTML=`<div class="feedback bad">Resposta incorreta. (−2 pontos) ${p.why}<br><button class="secondary" onclick="renderRoom()">Tentar novamente</button></div>`;mistake(p.title+" — resposta digitada incorretamente")}}
+function solveRoom(){let p=rooms[ri];roomSolved=true;score+=10;update();$("rfeedback").innerHTML=`<div class="feedback good"><b>Desafio resolvido! Palavra-chave: ${p.code}</b><br>${p.why}<br>+10 pontos</div>`;$("rnext").classList.remove("hidden");document.querySelectorAll("#puzzle button").forEach(b=>b.disabled=true)}
+function nextRoom(){if(!roomSolved)return;ri++;if(ri<rooms.length)renderRoom();else showGate()}
+function showGate(){$("room").classList.add("hidden");$("rnext").classList.add("hidden");$("final").classList.remove("hidden");gatePick=riddles[Math.floor(Math.random()*riddles.length)];$("final").innerHTML=`<h2>Etapa final — validação com o professor</h2><p>Responda oralmente à charada. Se acertar, o professor fornecerá um código numérico.</p><div class="room"><div class="question">${esc(gatePick.q)}</div><div class="codebox"><input class="answer" id="teacherCode" inputmode="numeric" maxlength="4" placeholder="Código de 4 dígitos"><button onclick="unlock()">Validar código</button></div><div id="gateFeedback"></div></div>`}
+function unlock(){if(($("teacherCode").value||"").replace(/\D/g,"")===gatePick.code){$("gateFeedback").innerHTML='<div class="feedback good">Código correto. Resultado liberado!</div>';setTimeout(showResult,400)}else{mistake("Validação final — código incorreto");$("gateFeedback").innerHTML='<div class="feedback bad">Código incorreto. Confira com o professor. (−2 pontos)</div>'}}
+function showResult(){$("final").innerHTML=`<h2>Missão concluída!</h2><p>Parabéns, ${esc(name)}! Você concluiu as três fases e validou o resultado.</p><h2 style="color:var(--green)">Pontuação final: ${score}</h2><p>Total de erros: <b>${errors}</b></p><button onclick="window.print()">Imprimir / salvar resultado em PDF</button>`}
+</script></body></html>
